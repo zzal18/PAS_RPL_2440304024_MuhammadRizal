@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login - JadwalKonsul{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-8 col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Login</h1>
+        <p class="text-muted small mb-4">Sistem Penjadwalan Konsultasi Mahasiswa dan Dosen</p>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <input class="form-control" id="username" name="username" value="{{ username or '' }}" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password" required>
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Masuk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
