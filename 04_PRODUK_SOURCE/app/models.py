@@ -72,6 +72,26 @@ class Reservasi(db.Model):
     dibuat_pada = db.Column(db.DateTime, default=datetime.now)
     diubah_pada = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
 
+    # --- Perubahan status. Method melempar ValueError bila perpindahan tidak sah. ---
+    def setujui(self, catatan=""):
+        if self.status != DIAJUKAN:
+            raise ValueError("Hanya reservasi berstatus Diajukan yang dapat disetujui.")
+        self.status = DISETUJUI
+        self.catatan_dosen = catatan or None
+
+    def tolak(self, catatan):
+        if self.status != DIAJUKAN:
+            raise ValueError("Hanya reservasi berstatus Diajukan yang dapat ditolak.")
+        self.status = DITOLAK
+        self.catatan_dosen = catatan
+        self.slot.status = SLOT_TERSEDIA  # slot dilepas agar bisa dipesan lagi
+
+    def selesaikan(self, catatan_hasil):
+        if self.status != DISETUJUI:
+            raise ValueError("Hanya reservasi berstatus Disetujui yang dapat diselesaikan.")
+        self.status = SELESAI
+        self.catatan_hasil = catatan_hasil
+
 
 @login_manager.user_loader
 def load_user(user_id):

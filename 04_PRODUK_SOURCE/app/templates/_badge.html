@@ -1,0 +1,5 @@
+{% macro status_badge(status) -%}
+{% set warna = {'Diajukan': 'bg-warning text-dark', 'Disetujui': 'bg-primary', 'Selesai': 'bg-success',
+                'Ditolak': 'bg-danger', 'Dibatalkan': 'bg-secondary'} %}
+<span class="badge {{ warna.get(status, 'bg-light text-dark') }}">{{ status }}</span>
+{%- endmacro %}

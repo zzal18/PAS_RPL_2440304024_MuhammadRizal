@@ -6,7 +6,7 @@ from flask_login import current_user
 
 from . import db
 from .auth import role_required
-from .models import ROLE_DOSEN, SLOT_TERSEDIA, Slot
+from .models import DIAJUKAN, DISETUJUI, ROLE_DOSEN, SLOT_TERSEDIA, Reservasi, Slot
 
 bp = Blueprint("dosen", __name__, url_prefix="/dosen")
 
@@ -106,8 +106,70 @@ def hapus_slot(slot_id):
     slot = _slot_milik_saya(slot_id)
     if slot.status != SLOT_TERSEDIA:
         flash("Slot yang sudah dipesan tidak dapat dihapus.", "warning")
+    elif slot.reservasi:
+        # Slot pernah dipesan lalu dilepas: riwayatnya harus tetap utuh (FR-08)
+        flash("Slot ini pernah dipesan dan tercatat di riwayat, sehingga tidak dapat dihapus.", "warning")
     else:
         db.session.delete(slot)
         db.session.commit()
         flash("Slot berhasil dihapus.", "success")
     return redirect(url_for("dosen.daftar_slot"))
+
+
+# ---------------------------------------------------------------------------
+# FR-05 setujui/tolak dan FR-07 tandai selesai
+# ---------------------------------------------------------------------------
+URUTAN_STATUS = {DIAJUKAN: 0, DISETUJUI: 1}  # yang perlu tindakan tampil paling atas
+
+
+def _reservasi_milik_saya(reservasi_id):
+    r = db.session.get(Reservasi, reservasi_id)
+    if r is None or r.slot.dosen_id != current_user.id:
+        abort(404)
+    return r
+
+
+@bp.route("/reservasi")
+@role_required(ROLE_DOSEN)
+def daftar_reservasi():
+    daftar = (Reservasi.query.join(Slot).filter(Slot.dosen_id == current_user.id)
+              .order_by(Slot.tanggal, Slot.jam_mulai).all())
+    daftar.sort(key=lambda r: URUTAN_STATUS.get(r.status, 2))
+    return render_template("dosen_reservasi.html", daftar=daftar)
+
+
+def _proses(reservasi_id, aksi, catatan, wajib, pesan_sukses):
+    r = _reservasi_milik_saya(reservasi_id)
+    catatan = catatan.strip()
+    if wajib and not catatan:
+        flash("Catatan wajib diisi.", "danger")
+        return redirect(url_for("dosen.daftar_reservasi"))
+    try:
+        getattr(r, aksi)(catatan)  # setujui / tolak / selesaikan
+    except ValueError as e:
+        flash(str(e), "warning")
+        return redirect(url_for("dosen.daftar_reservasi"))
+    db.session.commit()
+    flash(pesan_sukses, "success")
+    return redirect(url_for("dosen.daftar_reservasi"))
+
+
+@bp.route("/reservasi/<int:reservasi_id>/setujui", methods=["POST"])
+@role_required(ROLE_DOSEN)
+def setujui_reservasi(reservasi_id):
+    return _proses(reservasi_id, "setujui", request.form.get("catatan", ""), False,
+                   "Reservasi disetujui.")
+
+
+@bp.route("/reservasi/<int:reservasi_id>/tolak", methods=["POST"])
+@role_required(ROLE_DOSEN)
+def tolak_reservasi(reservasi_id):
+    return _proses(reservasi_id, "tolak", request.form.get("catatan", ""), True,
+                   "Reservasi ditolak. Slot kembali tersedia.")
+
+
+@bp.route("/reservasi/<int:reservasi_id>/selesai", methods=["POST"])
+@role_required(ROLE_DOSEN)
+def selesaikan_reservasi(reservasi_id):
+    return _proses(reservasi_id, "selesaikan", request.form.get("catatan_hasil", ""), True,
+                   "Konsultasi ditandai selesai.")

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_badge.html" import status_badge %}
 {% block title %}Reservasi Saya - JadwalKonsul{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -9,7 +10,7 @@
 {% if daftar %}
 <div class="table-responsive">
   <table class="table table-striped table-sm align-middle bg-white">
-    <thead><tr><th>Dosen</th><th>Tanggal</th><th>Jam</th><th>Topik</th><th>Status</th></tr></thead>
+    <thead><tr><th>Dosen</th><th>Tanggal</th><th>Jam</th><th>Topik</th><th>Status</th><th>Catatan</th></tr></thead>
     <tbody>
     {% for r in daftar %}
       <tr>
@@ -17,7 +18,11 @@
         <td>{{ r.slot.tanggal.strftime('%d-%m-%Y') }}</td>
         <td>{{ r.slot.jam_mulai.strftime('%H:%M') }} - {{ r.slot.jam_selesai.strftime('%H:%M') }}</td>
         <td>{{ r.topik }}</td>
-        <td><span class="badge bg-warning text-dark">{{ r.status }}</span></td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td class="small">
+          {% if r.catatan_dosen %}Dosen: {{ r.catatan_dosen }}<br>{% endif %}
+          {% if r.catatan_hasil %}Hasil: {{ r.catatan_hasil }}{% endif %}
+        </td>
       </tr>
     {% endfor %}
     </tbody>
