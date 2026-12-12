@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% from "_badge.html" import status_badge %}
-{% block title %}Reservasi Saya - JadwalKonsul{% endblock %}
+{% from "_filter_status.html" import filter_status %}
+{% block title %}Riwayat Reservasi - JadwalKonsul{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h4 mb-0">Reservasi Saya</h1>
+  <h1 class="h4 mb-0">Riwayat Reservasi Saya</h1>
   <a class="btn btn-outline-primary btn-sm" href="{{ url_for('mahasiswa.daftar_slot') }}">Lihat Slot</a>
 </div>
+{{ filter_status(daftar_status, status_dipilih) }}
 
 {% if daftar %}
 <div class="table-responsive">
@@ -40,6 +42,6 @@
   </table>
 </div>
 {% else %}
-<div class="alert alert-info">Belum ada reservasi.</div>
+<div class="alert alert-info">Tidak ada riwayat{{ ' dengan status ' ~ status_dipilih if status_dipilih }}.</div>
 {% endif %}
 {% endblock %}

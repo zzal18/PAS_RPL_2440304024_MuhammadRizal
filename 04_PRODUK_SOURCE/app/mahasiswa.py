@@ -7,7 +7,7 @@ from flask_login import current_user
 from . import db
 from .auth import role_required
 from .models import (DIAJUKAN, ROLE_DOSEN, ROLE_MAHASISWA, SLOT_DIPESAN, SLOT_TERSEDIA,
-                     STATUS_AKTIF, Reservasi, Slot, User)
+                     DAFTAR_STATUS, STATUS_AKTIF, Reservasi, Slot, User)
 
 bp = Blueprint("mahasiswa", __name__, url_prefix="/mahasiswa")
 
@@ -85,10 +85,16 @@ def pesan_slot(slot_id):
 @bp.route("/reservasi")
 @role_required(ROLE_MAHASISWA)
 def reservasi_saya():
-    """Daftar sementara; filter dan riwayat lengkap dibuat pada tahap FR-08."""
-    daftar = (Reservasi.query.filter_by(mahasiswa_id=current_user.id)
-              .order_by(Reservasi.dibuat_pada.desc()).all())
-    return render_template("mahasiswa_reservasi.html", daftar=daftar)
+    """FR-08: riwayat konsultasi mahasiswa, terurut tanggal, dapat difilter status."""
+    status = request.args.get("status")
+    if status not in DAFTAR_STATUS:
+        status = None  # nilai tidak dikenal dianggap "semua"
+    q = Reservasi.query.join(Slot).filter(Reservasi.mahasiswa_id == current_user.id)
+    if status:
+        q = q.filter(Reservasi.status == status)
+    daftar = q.order_by(Slot.tanggal.desc(), Slot.jam_mulai.desc()).all()
+    return render_template("mahasiswa_reservasi.html", daftar=daftar,
+                           status_dipilih=status, daftar_status=DAFTAR_STATUS)
 
 
 def _cek_boleh_diubah(r):

@@ -6,7 +6,8 @@ from flask_login import current_user
 
 from . import db
 from .auth import role_required
-from .models import DIAJUKAN, DISETUJUI, ROLE_DOSEN, SLOT_TERSEDIA, Reservasi, Slot
+from .models import (DAFTAR_STATUS, DIAJUKAN, DISETUJUI, ROLE_DOSEN, SLOT_TERSEDIA,
+                     Reservasi, Slot)
 
 bp = Blueprint("dosen", __name__, url_prefix="/dosen")
 
@@ -173,3 +174,20 @@ def tolak_reservasi(reservasi_id):
 def selesaikan_reservasi(reservasi_id):
     return _proses(reservasi_id, "selesaikan", request.form.get("catatan_hasil", ""), True,
                    "Konsultasi ditandai selesai.")
+
+
+# ---------------------------------------------------------------------------
+# FR-08 riwayat konsultasi dosen
+# ---------------------------------------------------------------------------
+@bp.route("/riwayat")
+@role_required(ROLE_DOSEN)
+def riwayat():
+    status = request.args.get("status")
+    if status not in DAFTAR_STATUS:
+        status = None
+    q = Reservasi.query.join(Slot).filter(Slot.dosen_id == current_user.id)
+    if status:
+        q = q.filter(Reservasi.status == status)
+    daftar = q.order_by(Slot.tanggal.desc(), Slot.jam_mulai.desc()).all()
+    return render_template("dosen_riwayat.html", daftar=daftar,
+                           status_dipilih=status, daftar_status=DAFTAR_STATUS)

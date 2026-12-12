@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Rekap Konsultasi - JadwalKonsul{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Rekap Konsultasi per Dosen</h1>
+
+<form class="row g-2 align-items-end mb-3" method="get">
+  <div class="col-6 col-md-3">
+    <label class="form-label small mb-0" for="dari">Dari tanggal</label>
+    <input class="form-control form-control-sm" type="date" id="dari" name="dari" value="{{ dari }}">
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label small mb-0" for="sampai">Sampai tanggal</label>
+    <input class="form-control form-control-sm" type="date" id="sampai" name="sampai" value="{{ sampai }}">
+  </div>
+  <div class="col-12 col-md-auto">
+    <button class="btn btn-primary btn-sm" type="submit">Tampilkan</button>
+    <a class="btn btn-link btn-sm" href="{{ url_for('admin.rekap') }}">Semua periode</a>
+  </div>
+</form>
+
+<p class="text-muted small">
+  Periode: {% if dari or sampai %}{{ dari or 'awal' }} s.d. {{ sampai or 'akhir' }}{% else %}semua periode{% endif %}
+  (berdasarkan tanggal konsultasi)
+</p>
+
+{% if baris %}
+<div class="table-responsive">
+  <table class="table table-bordered table-sm align-middle bg-white text-center">
+    <thead class="table-light">
+      <tr><th class="text-start">Dosen</th>{% for k in kolom %}<th>{{ k }}</th>{% endfor %}<th>Total</th></tr>
+    </thead>
+    <tbody>
+    {% for b in baris %}
+      <tr>
+        <td class="text-start">{{ b.dosen.nama }}</td>
+        {% for n in b.jumlah %}<td>{{ n }}</td>{% endfor %}
+        <td class="fw-semibold">{{ b.total }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot class="table-light fw-semibold">
+      <tr><td class="text-start">Jumlah</td>{% for n in total_kolom %}<td>{{ n }}</td>{% endfor %}<td>{{ total_semua }}</td></tr>
+    </tfoot>
+  </table>
+</div>
+{% elif not (dari or sampai) %}
+<div class="alert alert-info">Belum ada data dosen.</div>
+{% endif %}
+{% endblock %}

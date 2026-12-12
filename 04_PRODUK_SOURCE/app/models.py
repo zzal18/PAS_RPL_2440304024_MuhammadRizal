@@ -15,6 +15,7 @@ DIAJUKAN, DISETUJUI, DITOLAK, DIBATALKAN, SELESAI = (
     "Diajukan", "Disetujui", "Ditolak", "Dibatalkan", "Selesai",
 )
 STATUS_AKTIF = (DIAJUKAN, DISETUJUI)  # BR-01: status yang "memegang" slot
+DAFTAR_STATUS = (DIAJUKAN, DISETUJUI, DITOLAK, DIBATALKAN, SELESAI)  # filter FR-08 dan rekap FR-09
 
 
 class User(UserMixin, db.Model):
