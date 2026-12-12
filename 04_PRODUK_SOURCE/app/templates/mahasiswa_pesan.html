@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Pesan Konsultasi - JadwalKonsul{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h1 class="h5 mb-3">Ajukan Konsultasi</h1>
+      <dl class="row small mb-3">
+        <dt class="col-4">Dosen</dt><dd class="col-8">{{ slot.dosen.nama }}</dd>
+        <dt class="col-4">Tanggal</dt><dd class="col-8">{{ slot.tanggal.strftime('%d-%m-%Y') }}</dd>
+        <dt class="col-4">Jam</dt><dd class="col-8">{{ slot.jam_mulai.strftime('%H:%M') }} - {{ slot.jam_selesai.strftime('%H:%M') }}</dd>
+        <dt class="col-4">Lokasi</dt><dd class="col-8">{{ slot.lokasi }}</dd>
+      </dl>
+      <form method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="topik">Topik konsultasi</label>
+          <textarea class="form-control" id="topik" name="topik" rows="3" maxlength="200"
+                    placeholder="Contoh: Konsultasi Bab 3 skripsi">{{ topik }}</textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Ajukan</button>
+        <a class="btn btn-link" href="{{ url_for('mahasiswa.daftar_slot') }}">Batal</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
