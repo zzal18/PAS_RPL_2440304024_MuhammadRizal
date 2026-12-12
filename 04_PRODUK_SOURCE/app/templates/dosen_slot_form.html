@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ judul }} - JadwalKonsul{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h1 class="h5 mb-3">{{ judul }}</h1>
+      <form method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="tanggal">Tanggal</label>
+          <input class="form-control" type="date" id="tanggal" name="tanggal" value="{{ f.get('tanggal', '') }}">
+        </div>
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label" for="jam_mulai">Jam mulai</label>
+            <input class="form-control" type="time" id="jam_mulai" name="jam_mulai" value="{{ f.get('jam_mulai', '') }}">
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label" for="jam_selesai">Jam selesai</label>
+            <input class="form-control" type="time" id="jam_selesai" name="jam_selesai" value="{{ f.get('jam_selesai', '') }}">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="lokasi">Lokasi</label>
+          <input class="form-control" id="lokasi" name="lokasi" maxlength="100" placeholder="Contoh: Ruang Dosen Lt. 2" value="{{ f.get('lokasi', '') }}">
+        </div>
+        <button class="btn btn-primary" type="submit">Simpan</button>
+        <a class="btn btn-link" href="{{ url_for('dosen.daftar_slot') }}">Batal</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

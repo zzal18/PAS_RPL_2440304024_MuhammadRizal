@@ -28,10 +28,12 @@ def create_app(config=None):
 
     from . import models  # noqa: F401  (mendaftarkan tabel)
     from .auth import bp as auth_bp
+    from .dosen import bp as dosen_bp
     from .main import bp as main_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
+    app.register_blueprint(dosen_bp)
 
     with app.app_context():
         db.create_all()

@@ -13,7 +13,7 @@ bp = Blueprint("main", __name__)
 def dashboard():
     tujuan = {
         ROLE_MAHASISWA: "main.dashboard_mahasiswa",
-        ROLE_DOSEN: "main.dashboard_dosen",
+        ROLE_DOSEN: "dosen.daftar_slot",
         ROLE_ADMIN: "main.dashboard_admin",
     }
     return redirect(url_for(tujuan[current_user.role]))
@@ -23,12 +23,6 @@ def dashboard():
 @role_required(ROLE_MAHASISWA)
 def dashboard_mahasiswa():
     return render_template("dashboard_mahasiswa.html")
-
-
-@bp.route("/dosen")
-@role_required(ROLE_DOSEN)
-def dashboard_dosen():
-    return render_template("dashboard_dosen.html")
 
 
 @bp.route("/admin")
