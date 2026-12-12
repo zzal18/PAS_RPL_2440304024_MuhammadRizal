@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Pindahkan Reservasi - JadwalKonsul{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Pindahkan Reservasi</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('mahasiswa.reservasi_saya') }}">Kembali</a>
+</div>
+
+<div class="alert alert-secondary small">
+  <strong>Saat ini:</strong> {{ r.slot.dosen.nama }}, {{ r.slot.tanggal.strftime('%d-%m-%Y') }}
+  {{ r.slot.jam_mulai.strftime('%H:%M') }}-{{ r.slot.jam_selesai.strftime('%H:%M') }}<br>
+  <strong>Topik:</strong> {{ r.topik }}<br>
+  Memindahkan akan membatalkan reservasi ini dan mengajukan reservasi baru ke slot pilihanmu.
+  Pengajuan baru perlu disetujui dosen lagi.
+</div>
+
+{% if slots %}
+<div class="table-responsive">
+  <table class="table table-striped table-sm align-middle bg-white">
+    <thead><tr><th>Dosen</th><th>Tanggal</th><th>Jam</th><th>Lokasi</th><th class="text-end">Aksi</th></tr></thead>
+    <tbody>
+    {% for s in slots %}
+      <tr>
+        <td>{{ s.dosen.nama }}</td>
+        <td>{{ s.tanggal.strftime('%d-%m-%Y') }}</td>
+        <td>{{ s.jam_mulai.strftime('%H:%M') }} - {{ s.jam_selesai.strftime('%H:%M') }}</td>
+        <td>{{ s.lokasi }}</td>
+        <td class="text-end">
+          <form method="post" onsubmit="return confirm('Pindahkan reservasi ke slot ini?')">
+            <input type="hidden" name="slot_baru_id" value="{{ s.id }}">
+            <button class="btn btn-primary btn-sm" type="submit">Pindah ke sini</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">Belum ada slot lain yang tersedia.</div>
+{% endif %}
+{% endblock %}

@@ -86,6 +86,12 @@ class Reservasi(db.Model):
         self.catatan_dosen = catatan
         self.slot.status = SLOT_TERSEDIA  # slot dilepas agar bisa dipesan lagi
 
+    def batalkan(self):
+        if self.status not in STATUS_AKTIF:
+            raise ValueError("Hanya reservasi berstatus Diajukan atau Disetujui yang dapat dibatalkan.")
+        self.status = DIBATALKAN
+        self.slot.status = SLOT_TERSEDIA  # slot lama kembali tersedia
+
     def selesaikan(self, catatan_hasil):
         if self.status != DISETUJUI:
             raise ValueError("Hanya reservasi berstatus Disetujui yang dapat diselesaikan.")
