@@ -6,6 +6,7 @@ from flask_login import current_user
 
 from . import db
 from .auth import role_required
+from .filters import baca_rentang, baca_status
 from .models import (DAFTAR_STATUS, DIAJUKAN, DISETUJUI, ROLE_DOSEN, SLOT_TERSEDIA,
                      Reservasi, Slot)
 
@@ -182,12 +183,20 @@ def selesaikan_reservasi(reservasi_id):
 @bp.route("/riwayat")
 @role_required(ROLE_DOSEN)
 def riwayat():
-    status = request.args.get("status")
-    if status not in DAFTAR_STATUS:
-        status = None
-    q = Reservasi.query.join(Slot).filter(Slot.dosen_id == current_user.id)
-    if status:
-        q = q.filter(Reservasi.status == status)
-    daftar = q.order_by(Slot.tanggal.desc(), Slot.jam_mulai.desc()).all()
-    return render_template("dosen_riwayat.html", daftar=daftar,
-                           status_dipilih=status, daftar_status=DAFTAR_STATUS)
+    status = baca_status(request.args)
+    dari, sampai, dari_t, sampai_t, error = baca_rentang(request.args)
+    daftar = []
+    if error:
+        flash(error, "danger")
+    else:
+        q = Reservasi.query.join(Slot).filter(Slot.dosen_id == current_user.id)
+        if status:
+            q = q.filter(Reservasi.status == status)
+        if dari:   # filter memakai tanggal konsultasi (tanggal slot)
+            q = q.filter(Slot.tanggal >= dari)
+        if sampai:
+            q = q.filter(Slot.tanggal <= sampai)
+        daftar = q.order_by(Slot.tanggal.desc(), Slot.jam_mulai.desc()).all()
+    return render_template("dosen_riwayat.html", daftar=daftar, status_dipilih=status,
+                           daftar_status=DAFTAR_STATUS, dari=dari_t, sampai=sampai_t
+                           ), (400 if error else 200)
