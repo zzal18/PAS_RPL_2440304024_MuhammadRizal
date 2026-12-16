@@ -7,7 +7,7 @@
 | NPM | 2440304024 |
 | Mata Kuliah | Rekayasa Perangkat Lunak (26TJ453025) |
 | Jenis Proyek | Individu |
-| Versi Dokumen | 1.0 (12 Desember 2026) |
+| Versi Dokumen | 1.1 (16 Desember 2026, setelah CR-01) |
 
 ---
 
@@ -50,8 +50,8 @@
 | FR-05 | Fungsional | Dosen dapat menyetujui atau menolak reservasi disertai catatan. | ST-02 | Status reservasi berubah menjadi Disetujui atau Ditolak; jika Ditolak, slot kembali Tersedia. |
 | FR-06 | Fungsional | Mahasiswa dapat membatalkan atau memindahkan reservasi ke slot lain. | ST-01 | Hanya dapat dilakukan paling lambat H-1; status menjadi Dibatalkan dan slot lama kembali Tersedia. |
 | FR-07 | Fungsional | Dosen dapat menandai konsultasi Selesai disertai catatan hasil. | ST-02 | Status menjadi Selesai dan catatan hasil tersimpan. |
-| FR-08 | Fungsional | Mahasiswa dan dosen dapat melihat riwayat konsultasi beserta statusnya. | ST-01, ST-02 | Riwayat tampil terurut tanggal dan dapat difilter berdasarkan status. |
-| FR-09 | Fungsional | Administrator dapat melihat rekap jumlah konsultasi per dosen per periode. | ST-03 | Rekap menampilkan jumlah konsultasi per status untuk rentang tanggal yang dipilih. |
+| FR-08 | Fungsional | Mahasiswa dan dosen dapat melihat riwayat konsultasi beserta statusnya. | ST-01, ST-02 | Riwayat tampil terurut tanggal dan dapat difilter berdasarkan status dan rentang tanggal konsultasi. *(diubah oleh CR-01)* |
+| FR-09 | Fungsional | Administrator dapat melihat rekap jumlah konsultasi per dosen per periode. | ST-03 | Rekap menampilkan jumlah konsultasi per status untuk rentang tanggal yang dipilih, dan dapat difilter berdasarkan dosen serta status. *(diubah oleh CR-01)* |
 
 ---
 
@@ -103,6 +103,15 @@ Diajukan ──► Disetujui ──► Selesai
 |---|---|
 | Inti (wajib selesai) | FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-08, NFR-01, NFR-02, NFR-05 |
 | Pendukung | FR-07, FR-09, NFR-03, NFR-04 |
+
+---
+
+## 8. Riwayat Perubahan Dokumen
+
+| Versi | Tanggal | Perubahan | Referensi |
+|---|---|---|---|
+| 1.0 | 12 Desember 2026 | Dokumen awal | - |
+| 1.1 | 16 Desember 2026 | Kriteria penerimaan FR-08 (filter rentang tanggal) dan FR-09 (filter dosen dan status) diperluas | CR-01 |
 
 ---
 
