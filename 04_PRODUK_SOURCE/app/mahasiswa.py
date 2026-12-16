@@ -6,6 +6,7 @@ from flask_login import current_user
 
 from . import db
 from .auth import role_required
+from .filters import baca_rentang, baca_status
 from .models import (DIAJUKAN, ROLE_DOSEN, ROLE_MAHASISWA, SLOT_DIPESAN, SLOT_TERSEDIA,
                      DAFTAR_STATUS, STATUS_AKTIF, Reservasi, Slot, User)
 
@@ -86,15 +87,23 @@ def pesan_slot(slot_id):
 @role_required(ROLE_MAHASISWA)
 def reservasi_saya():
     """FR-08: riwayat konsultasi mahasiswa, terurut tanggal, dapat difilter status."""
-    status = request.args.get("status")
-    if status not in DAFTAR_STATUS:
-        status = None  # nilai tidak dikenal dianggap "semua"
-    q = Reservasi.query.join(Slot).filter(Reservasi.mahasiswa_id == current_user.id)
-    if status:
-        q = q.filter(Reservasi.status == status)
-    daftar = q.order_by(Slot.tanggal.desc(), Slot.jam_mulai.desc()).all()
-    return render_template("mahasiswa_reservasi.html", daftar=daftar,
-                           status_dipilih=status, daftar_status=DAFTAR_STATUS)
+    status = baca_status(request.args)
+    dari, sampai, dari_t, sampai_t, error = baca_rentang(request.args)
+    daftar = []
+    if error:
+        flash(error, "danger")
+    else:
+        q = Reservasi.query.join(Slot).filter(Reservasi.mahasiswa_id == current_user.id)
+        if status:
+            q = q.filter(Reservasi.status == status)
+        if dari:   # filter memakai tanggal konsultasi (tanggal slot)
+            q = q.filter(Slot.tanggal >= dari)
+        if sampai:
+            q = q.filter(Slot.tanggal <= sampai)
+        daftar = q.order_by(Slot.tanggal.desc(), Slot.jam_mulai.desc()).all()
+    return render_template("mahasiswa_reservasi.html", daftar=daftar, status_dipilih=status,
+                           daftar_status=DAFTAR_STATUS, dari=dari_t, sampai=sampai_t
+                           ), (400 if error else 200)
 
 
 def _cek_boleh_diubah(r):

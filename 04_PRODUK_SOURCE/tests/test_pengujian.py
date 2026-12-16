@@ -336,3 +336,72 @@ def test_tc23_hapus_slot_berriwayat_tidak_error(client, masuk, buat_slot, buat_r
     assert ambil(lambda: db.session.get(Slot, berriwayat)) is not None       # slot berriwayat tetap ada
     assert ambil(lambda: db.session.get(Slot, dipesan)) is not None          # slot dipesan tetap ada
     assert ambil(lambda: db.session.get(Reservasi, rid).status) == "Ditolak" # riwayat tidak rusak
+
+
+# ============================ CR-01: filter tanggal dan dosen ============================
+def _urutan(html):
+    return [int(x) for x in re.findall(r"Topik-(\d+)", html)]
+
+
+def test_tc25_cr01_filter_tanggal_pada_riwayat(app, masuk, buat_slot, buat_reservasi):
+    """TC-25 | FR-08, CR-01 | positif+batas: riwayat dapat difilter rentang tanggal konsultasi (batas inklusif) dan digabung dengan status."""
+    for hari, status, mhs in [(2, "Diajukan", "andi"), (6, "Selesai", "andi"),
+                              (4, "Dibatalkan", "andi"), (3, "Selesai", "dewi")]:
+        buat_reservasi(buat_slot(hari=hari), mahasiswa=mhs, status=status, topik=f"Topik-{hari}")
+
+    andi = app.test_client(); masuk(andi, "andi")
+    riwayat = lambda q: _urutan(andi.get("/mahasiswa/reservasi" + q).get_data(as_text=True))
+    assert riwayat(f"?dari={tgl(3)}") == [6, 4]
+    assert riwayat(f"?sampai={tgl(5)}") == [4, 2]
+    assert riwayat(f"?dari={tgl(3)}&sampai={tgl(5)}") == [4]
+    assert riwayat(f"?dari={tgl(4)}&sampai={tgl(4)}") == [4]                     # batas: satu hari persis
+    assert riwayat(f"?dari={tgl(3)}&status=Selesai") == [6]                      # digabung dengan status
+    assert riwayat(f"?dari={tgl(20)}") == []                                     # tidak ada data
+
+    budi = app.test_client(); masuk(budi, "budi")
+    dosen = lambda q: _urutan(budi.get("/dosen/riwayat" + q).get_data(as_text=True))
+    assert dosen(f"?dari={tgl(3)}&sampai={tgl(6)}") == [6, 4, 3]
+    assert dosen(f"?dari={tgl(3)}&sampai={tgl(6)}&status=Selesai") == [6, 3]
+
+
+def test_tc26_cr01_filter_dosen_dan_status_pada_rekap(client, masuk, buat_slot, buat_reservasi, ambil):
+    """TC-26 | FR-09, CR-01 | positif: rekap admin dapat difilter dosen, status, dan digabung dengan periode."""
+    for dosen, hari, status in [("budi", 2, "Diajukan"), ("budi", 3, "Disetujui"), ("budi", 5, "Selesai"),
+                                ("budi", 9, "Selesai"), ("siti", 4, "Dibatalkan")]:
+        buat_reservasi(buat_slot(dosen=dosen, hari=hari), status=status)
+    id_siti = ambil(lambda: User.query.filter_by(username="siti").one().id)
+    masuk(client, "admin")
+
+    def baris(q, nama):
+        html = client.get("/admin/" + q).get_data(as_text=True)
+        m = re.search(rf'<td class="text-start">{nama}</td>(.*?)</tr>', html, re.S)
+        return [int(x) for x in re.findall(r"<td[^>]*>(\d+)</td>", m.group(1))] if m else None
+
+    # urutan kolom penuh: Diajukan, Disetujui, Ditolak, Dibatalkan, Selesai, Total
+    assert baris("", "Budi") == [1, 1, 0, 0, 2, 4]
+    assert baris(f"?dosen={id_siti}", "Siti") == [0, 0, 0, 1, 0, 1]
+    assert baris(f"?dosen={id_siti}", "Budi") is None                            # dosen lain tidak tampil
+    assert baris("?status=Selesai", "Budi") == [2, 2]                            # hanya kolom Selesai + Total
+    assert baris("?status=Selesai", "Siti") == [0, 0]
+    assert baris(f"?dosen={id_siti}&status=Dibatalkan", "Siti") == [1, 1]
+    assert baris(f"?status=Selesai&dari={tgl(6)}", "Budi") == [1, 1]             # gabungan status + periode
+    html = client.get("/admin/?dosen=999").get_data(as_text=True)                # dosen tidak ada
+    assert client.get("/admin/?dosen=999").status_code == 200
+    assert "Tidak ada data yang sesuai filter" in html
+    assert baris("?status=ngawur", "Budi") == [1, 1, 0, 0, 2, 4]                 # status tidak dikenal = semua
+
+
+def test_tc27_cr01_filter_tidak_valid_ditolak_dengan_pesan(app, masuk, buat_slot, buat_reservasi):
+    """TC-27 | NFR-05, CR-01 | negatif: tanggal terbalik atau format salah pada filter ditolak (400) di tiga halaman, tanpa error 500."""
+    buat_reservasi(buat_slot(hari=3), topik="Topik-3")
+    halaman = [("andi", "/mahasiswa/reservasi"), ("budi", "/dosen/riwayat"), ("admin", "/admin/")]
+    for username, url in halaman:
+        klien = app.test_client(); masuk(klien, username)
+        terbalik = klien.get(f"{url}?dari={tgl(9)}&sampai={tgl(1)}")
+        assert terbalik.status_code == 400
+        assert "tidak boleh setelah" in terbalik.get_data(as_text=True)
+        assert "Topik-3" not in terbalik.get_data(as_text=True)                  # tidak menampilkan data saat filter salah
+        salah = klien.get(f"{url}?dari=bukan-tanggal")
+        assert salah.status_code == 400
+        assert "Format tanggal tidak valid" in salah.get_data(as_text=True)
+        assert klien.get(f"{url}?status=ngawur").status_code == 200              # status tidak dikenal dianggap semua
