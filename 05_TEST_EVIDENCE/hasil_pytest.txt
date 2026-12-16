@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- D:\PAS_RPL_2440304024_MuhammadRizal\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\PAS_RPL_2440304024_MuhammadRizal\04_PRODUK_SOURCE
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 23 items
+
+tests/test_pengujian.py::test_tc01_login_benar_diarahkan_sesuai_role PASSED [  4%]
+tests/test_pengujian.py::test_tc02_login_salah_ditolak PASSED            [  8%]
+tests/test_pengujian.py::test_tc03_dosen_tambah_slot_valid PASSED        [ 13%]
+tests/test_pengujian.py::test_tc04_slot_tumpang_tindih_ditolak PASSED    [ 17%]
+tests/test_pengujian.py::test_tc05_slot_berdampingan_diterima PASSED     [ 21%]
+tests/test_pengujian.py::test_tc06_mahasiswa_hanya_lihat_slot_tersedia_mendatang PASSED [ 26%]
+tests/test_pengujian.py::test_tc07_reservasi_valid_berstatus_diajukan PASSED [ 30%]
+tests/test_pengujian.py::test_tc08_slot_tidak_bisa_dipesan_dua_mahasiswa PASSED [ 34%]
+tests/test_pengujian.py::test_tc09_topik_kosong_ditolak PASSED           [ 39%]
+tests/test_pengujian.py::test_tc10_batas_h_minus_1_pada_pemesanan PASSED [ 43%]
+tests/test_pengujian.py::test_tc11_dosen_menyetujui_reservasi PASSED     [ 47%]
+tests/test_pengujian.py::test_tc12_penolakan_wajib_catatan_dan_melepas_slot PASSED [ 52%]
+tests/test_pengujian.py::test_tc13_alur_status_menuju_selesai PASSED     [ 56%]
+tests/test_pengujian.py::test_tc14_mahasiswa_membatalkan_reservasi PASSED [ 60%]
+tests/test_pengujian.py::test_tc15_pembatalan_pada_hari_h_ditolak PASSED [ 65%]
+tests/test_pengujian.py::test_tc16_memindahkan_reservasi PASSED          [ 69%]
+tests/test_pengujian.py::test_tc17_riwayat_terurut_terfilter_dan_terisolasi PASSED [ 73%]
+tests/test_pengujian.py::test_tc18_rekap_admin_per_dosen_per_periode PASSED [ 78%]
+tests/test_pengujian.py::test_tc19_nfr01_pembatasan_akses_antar_role PASSED [ 82%]
+tests/test_pengujian.py::test_tc20_nfr02_password_disimpan_sebagai_hash PASSED [ 86%]
+tests/test_pengujian.py::test_tc21_nfr03_halaman_daftar_slot_dibawah_3_detik PASSED [ 91%]
+tests/test_pengujian.py::test_tc22_nfr05_input_tidak_valid_tidak_membuat_aplikasi_crash PASSED [ 95%]
+tests/test_pengujian.py::test_tc23_hapus_slot_berriwayat_tidak_error PASSED [100%]
+
+============================= 23 passed in 29.96s =============================
