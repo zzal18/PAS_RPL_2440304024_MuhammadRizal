@@ -15,7 +15,7 @@ Muhammad Rizal · NPM 2440304024 · Proyek 4 · JadwalKonsul
 | Rencana Perubahan | Lihat bagian 3. |
 | Pengujian Regresi | Lihat bagian 4. |
 | Hasil | Lihat bagian 5. |
-| Status CR | Selesai setelah hasil pada bagian 5 diisi dan cabang digabung ke `main` |
+| Status CR | **Selesai.** Hasil pada bagian 5 sudah diisi dan cabang digabung ke `main` (commit `140b561`) |
 
 ## 2. Analisis dampak
 
@@ -44,18 +44,18 @@ Seluruh perubahan dikerjakan pada cabang **`cr-01-filter-tanggal-dosen`**, tidak
 
 | Langkah | Isi | Commit |
 |---|---|---|
-| 1 | Perubahan kode (filter) | `CR-01 (kode): tambah filter tanggal pada riwayat dan filter dosen/status pada rekap` |
+| 1 | Perubahan kode (filter) | `8577a19` — `CR-01 (kode): tambah filter tanggal pada riwayat dan filter dosen/status pada rekap` |
 | 2 | Uji regresi 23 tes lama (sebelum tes baru ditambahkan) | (hasil dicatat pada bagian 4) |
-| 3 | Tes baru TC-25 sampai TC-27, dokumen requirement v1.1, dokumen CR | `CR-01 (tes dan dokumen): tambah TC-25 sampai TC-27, requirement v1.1, dokumen CR` |
-| 4 | Uji penuh 26 tes, gabung ke `main` | `Merge CR-01: filter tanggal dan dosen` |
+| 3 | Tes baru TC-25 sampai TC-27, dokumen requirement v1.1, dokumen CR | `098a150` — `CR-01 (tes dan dokumen): tambah TC-25 sampai TC-27, requirement v1.1, dokumen CR` |
+| 4 | Uji penuh 26 tes, gabung ke `main` | `140b561` — `Merge CR-01: filter tanggal dan dosen` |
 
 ## 4. Pengujian regresi
 
 | No | Pengujian | Perintah | Hasil Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| 1 | **Regresi:** 23 tes lama dijalankan pada kode yang sudah diubah, sebelum tes baru ditambahkan | `pytest -v` | 23 passed (fitur lama tidak rusak) | | |
-| 2 | **Uji penuh:** 23 tes lama + 3 tes baru | `pytest -v` | 26 passed | | |
-| 3 | **Uji manual** riwayat dan filter tanggal pada tampilan | lihat bagian 6 | Filter bekerja; tanggal terbalik menampilkan pesan error | | |
+| 1 | **Regresi:** 23 tes lama dijalankan pada kode yang sudah diubah, sebelum tes baru ditambahkan | `pytest -v` | 23 passed (fitur lama tidak rusak) | 23 passed dalam 30,98 detik (16 Des 2026) | PASS |
+| 2 | **Uji penuh:** 23 tes lama + 3 tes baru | `pytest -v` | 26 passed | 26 passed dalam 36,71 detik, termasuk TC-25, TC-26, TC-27 | PASS |
+| 3 | **Uji manual** riwayat dan filter tanggal pada tampilan | lihat bagian 6 | Filter bekerja; tanggal terbalik menampilkan pesan error | Filter bekerja pada riwayat mahasiswa dan riwayat dosen (rentang 13–16 Des 2026, 3 baris sesuai) dan pada rekap admin (dosen Dr. Budi Santoso, status Diajukan, periode 13–15 Des 2026: 1 konsultasi). Kasus tanggal terbalik tidak difoto; kasus itu dicakup TC-27 (otomatis). | PASS |
 
 **Catatan kualitas tes (dibantu AI):** untuk memastikan tes baru benar-benar mendeteksi kesalahan, tujuh aturan filter
 dirusak secara sengaja pada salinan kode dan tes dijalankan. Enam perusakan terdeteksi oleh tes yang tepat. Satu
@@ -63,17 +63,19 @@ perusakan (filter status pada query rekap) tidak terdeteksi karena kodenya terny
 dihapus, dan perusakan yang relevan (pembatasan kolom status) setelahnya terdeteksi oleh TC-26.
 
 ## 5. Hasil
-*(Isi setelah menjalankan pengujian pada bagian 4 dan menggabungkan cabang.)*
-
 | Butir | Hasil |
 |---|---|
-| Regresi (23 tes lama) | |
-| Uji penuh (26 tes) | |
-| Uji manual | |
-| Commit langkah 1 | |
-| Commit langkah 3 | |
-| Commit merge ke `main` | |
-| Kesimpulan | |
+| Regresi (23 tes lama) | **Lulus**: 23 passed (30,98 detik). Fitur lama tidak terpengaruh oleh perubahan. |
+| Uji penuh (26 tes) | **Lulus**: 26 passed (36,71 detik). Fungsi baru terbukti oleh TC-25, TC-26, TC-27. |
+| Uji manual | **Lulus** untuk tiga halaman: riwayat mahasiswa, riwayat dosen, dan rekap admin. Screenshot tersimpan di `05_TEST_EVIDENCE/`. |
+| Commit langkah 1 | `8577a19` (cabang `cr-01-filter-tanggal-dosen`) |
+| Commit langkah 3 | `098a150` (cabang `cr-01-filter-tanggal-dosen`) |
+| Commit merge ke `main` | `140b561` (digabung dengan `--no-ff`, sehingga cabang terlihat di riwayat Git) |
+| Kesimpulan | Perubahan CR-01 diterapkan tanpa merusak fitur yang sudah ada dan fungsi barunya terbukti berjalan. Cabang `cr-01-filter-tanggal-dosen` sudah digabung ke `main` dan CR dinyatakan selesai. |
+
+**Pengamatan tambahan saat uji manual:** pada screenshot riwayat, reservasi tanggal 15-12-2026 masih berstatus *Diajukan*
+meskipun tanggal konsultasinya sudah lewat. Sistem belum menutup (kedaluwarsa) pengajuan yang tidak diproses dosen. Ini
+bukan bagian CR-01; dicatat sebagai keterbatasan dan bahan pengembangan lanjutan pada laporan.
 
 ## 6. Langkah uji manual
 1. Login `andi`, buka **Riwayat Reservasi Saya**, isi **Tanggal konsultasi dari** dan **Sampai**, klik **Terapkan**.

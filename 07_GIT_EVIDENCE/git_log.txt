@@ -1,0 +1,17 @@
+*   140b561 (HEAD -> main, origin/main) Merge CR-01: filter tanggal dan dosen
+|\  
+| * 098a150 (origin/cr-01-filter-tanggal-dosen, cr-01-filter-tanggal-dosen) CR-01 (tes dan dokumen): tambah TC-25 sampai TC-27, requirement v1.1, dokumen CR
+| * 8577a19 CR-01 (kode): tambah filter tanggal pada riwayat dan filter dosen/status pada rekap
+|/  
+* e71d88e Tambah daftar risiko (risk register) 7 risiko
+* 9b81eb8 Lengkapi hasil pengujian: 24 kasus uji PASS termasuk uji manual tampilan ponsel
+* 0d5437d Tahap 6: riwayat dengan filter status dan rekap admin per dosen (FR-08, FR-09)
+* 569bc37 Tahap 5: mahasiswa batalkan dan pindahkan reservasi dengan batas H-1 (FR-06)
+* bc94498 Perbaiki error hapus slot yang punya riwayat reservasi
+* 6c27571 Tahap 4: dosen setujui/tolak reservasi dan tandai selesai (FR-05, FR-07)
+* f46eaac Tahap 3: mahasiswa lihat slot tersedia dan ajukan reservasi (FR-03, FR-04)
+* 7bf7c00 Tahap 2: dosen mengelola slot waktu (FR-02) dengan validasi bentrok dan tanggal
+* 6c6a197 Tahap 1: kerangka Flask, model User/Slot/Reservasi, login per role
+* d743d4f Tambah diagram UML: use case, activity, sequence, class, arsitektur
+* c1fe61a Tambah project charter, stakeholder, FR, NFR, dan aturan bisnis
+* cee9321 Inisialisasi struktur folder proyek PAS

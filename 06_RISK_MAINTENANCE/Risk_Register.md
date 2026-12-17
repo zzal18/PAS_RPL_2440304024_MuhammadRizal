@@ -1,5 +1,5 @@
 # Daftar Risiko (Risk Register) — JadwalKonsul
-Muhammad Rizal · NPM 2440304024 · Proyek 4 · Versi 1.0 (16 Desember 2026)
+Muhammad Rizal · NPM 2440304024 · Proyek 4 · Versi 1.1 (16 Desember 2026)
 
 **Skala:** Kemungkinan dan Dampak dinilai Rendah / Sedang / Tinggi. Status: Terbuka / Ditangani / Selesai.
 **Pemilik risiko:** seluruhnya Muhammad Rizal, karena proyek dikerjakan secara individu.
@@ -14,7 +14,7 @@ Muhammad Rizal · NPM 2440304024 · Proyek 4 · Versi 1.0 (16 Desember 2026)
 | R-04 | Pengguna mengakses fitur atau data yang bukan haknya (mahasiswa membuka halaman dosen/admin, atau dosen mengubah data dosen lain). | Sedang | Tinggi | Mitigasi: pembatasan akses per role (`role_required`) dan pemeriksaan kepemilikan data (hasilnya 404); diuji pada TC-19 beserta screenshot Forbidden. | Muhammad Rizal | Ditangani |
 | R-05 | Tampilan aplikasi rusak saat demo karena Bootstrap dimuat dari CDN dan koneksi internet bermasalah. | Sedang | Sedang | Mitigasi: memastikan koneksi sebelum demo; menyiapkan screenshot dan rekaman cadangan sesuai anjuran panduan. Opsi lanjutan: menyimpan berkas Bootstrap secara lokal di folder aplikasi. | Muhammad Rizal | Terbuka |
 | R-06 | Penulis tidak dapat menjelaskan kode atau dokumen saat klarifikasi karena sebagian artefak disusun dengan bantuan AI. | Sedang | Tinggi | Mitigasi: membaca ulang dan memahami setiap berkas; menuliskan alasan keputusan desain di laporan; mencantumkan pernyataan penggunaan AI; latihan tanya jawab klarifikasi sebelum presentasi. | Muhammad Rizal | Terbuka |
-| R-07 | Perubahan kebutuhan pada tahap akhir (Change Request) merusak fitur yang sudah berjalan. | Sedang | Sedang | Mitigasi: perubahan dikerjakan di cabang (branch) terpisah; 23 tes otomatis dijalankan ulang sebagai uji regresi sebelum digabung ke cabang utama. | Muhammad Rizal | Terbuka |
+| R-07 | Perubahan kebutuhan pada tahap akhir (Change Request) merusak fitur yang sudah berjalan. | Sedang | Sedang | Mitigasi: perubahan dikerjakan di cabang (branch) terpisah; 23 tes otomatis dijalankan ulang sebagai uji regresi sebelum digabung ke cabang utama. Hasil: CR-01 digabung ke `main` (commit `140b561`) dengan regresi 23 passed dan uji penuh 26 passed. | Muhammad Rizal | Ditangani |
 
 ## Keterkaitan dengan bukti
 
@@ -29,4 +29,4 @@ Muhammad Rizal · NPM 2440304024 · Proyek 4 · Versi 1.0 (16 Desember 2026)
 | R-07 | Dokumen Change Request dan hasil uji regresi pada `06_RISK_MAINTENANCE/` |
 
 ## Catatan pembaruan
-Status pada tabel adalah kondisi per 16 Desember 2026. Perbarui status R-01, R-05, R-06, dan R-07 sebelum pengumpulan pada 18 Desember 2026, sesuai keadaan sebenarnya saat itu.
+Status pada tabel adalah kondisi per 16 Desember 2026. R-07 sudah diperbarui menjadi Ditangani setelah CR-01 selesai. Perbarui status R-01, R-05, dan R-06 sebelum pengumpulan pada 18 Desember 2026, sesuai keadaan sebenarnya saat itu.
